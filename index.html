@@ -117,6 +117,7 @@ input[type=text],input[type=number],select,textarea{border:1px solid var(--line)
 .msum{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
 .msum div{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:8px 16px;font-size:14px;color:var(--mute)}
 .msum div.on{border-color:var(--cl);background:var(--cls)}
+.msum small{display:block;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
 .msum b{display:block;font-family:"Gowun Dodum",sans-serif;font-weight:400;font-size:24px;color:var(--ink)}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--paper)}
 .cal .wd{text-align:center;font-size:13px;color:var(--mute);padding:8px 0;border-bottom:1px solid var(--line)}
@@ -510,7 +511,7 @@ function renderMonthly(){
  const[y,mo]=month.split('-').map(Number),first=new Date(y,mo-1,1),days=new Date(y,mo,0).getDate(),today=ymd(new Date());
  $('#mtitle').textContent=`${y}년 ${mo}월`;
  const sum=w=>{let t=0;for(let d=1;d<=days;d++)t+=(S.days[dkey(w,month+'-'+pad(d))]?.mins||0);return t};
- $('#msum').innerHTML=['a','b'].map(w=>`<div class="${w===who?'on':''}">${esc(S.names[w])}의 이번 달<b>${hm(sum(w))}</b></div>`).join('');
+ $('#msum').innerHTML=['a','b'].map(w=>`<div class="${w===who?'on':''}">${esc(S.names[w])}의 이번 달<b>${hm(sum(w))}</b><small>오늘 ${hm(S.days[dkey(w,today)]?.mins||0)}</small></div>`).join('');
  let h=WD.map(w=>`<div class="wd">${w}</div>`).join('');
  const lead=first.getDay();for(let i=0;i<lead;i++)h+='<div class="day out"></div>';
  for(let d=1;d<=days;d++){
@@ -748,6 +749,8 @@ $('#plist').addEventListener('change',e=>{const i=e.target.closest('[data-set]')
 
 function route(){const h=location.hash.slice(1);view=['daily','monthly','progress','setup'].includes(h)?h:'daily';if(view==='monthly')month=date.slice(0,7);render()}
 addEventListener('hashchange',route);
+// 자정이 지나면 '오늘'이 바뀌도록 1분마다 다시 그려요 (친구 기록은 저장될 때마다 바로 반영)
+setInterval(()=>renderMonthly(),60000);
 
 /* ---------- 시작 ---------- */
 function goLocal(msg){
