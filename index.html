@@ -126,9 +126,12 @@ input[type=text],input[type=number],select,textarea{border:1px solid var(--line)
 .day{min-height:clamp(70px,11vw,112px);border-right:1px solid var(--line2);border-bottom:1px solid var(--line2);padding:6px;display:flex;flex-direction:column;gap:4px;background:none;border-top:0;border-left:0;text-align:left;border-radius:0}
 .day:nth-child(7n){border-right:0}
 .day.out{background:var(--bg);cursor:default}
-.day .dn{font-size:14px;font-weight:600;display:flex;justify-content:space-between}
+.day .dn{font-size:14px;font-weight:600;display:flex;align-items:center;gap:4px}
+.day .dn i{margin-left:auto}
+.mk{display:inline-flex;gap:1px;font-size:11px;font-weight:700;line-height:1;flex-wrap:wrap}
+.mo{color:#2f8a4c}.mt{color:#c98a12}.mx{color:var(--red)}.m0{color:var(--line)}
 .day .dn i{font-style:normal;font-size:18px;line-height:1}
-.day.today .dn span{background:var(--cl);color:#fff;border-radius:99px;padding:0 7px}
+.day.today .dn .dnum{background:var(--cl);color:#fff;border-radius:99px;padding:0 7px}
 .day .hm{margin-top:auto;align-self:flex-start;font-size:13px;font-weight:600;border-radius:6px;padding:1px 6px;font-variant-numeric:tabular-nums;color:#1f2a1f}
 .day .tc{font-size:12px;color:var(--mute)}
 .legend{display:flex;align-items:center;gap:6px;margin-top:10px;font-size:13px;color:var(--mute)}
@@ -219,6 +222,15 @@ input[type=text],input[type=number],select,textarea{border:1px solid var(--line)
 #placebar .btn{min-height:36px}
 body.placing #v-daily [data-anchor]{cursor:copy;outline:2px dashed color-mix(in srgb,var(--cl) 55%,transparent);outline-offset:2px}
 @media(max-width:600px){.stk{font-size:32px}.stk.txt{width:62px;height:62px;font-size:12px}#stkbtn span{display:none}#stkbtn{padding:0;justify-content:center}}
+.rtw{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin-bottom:16px}
+.rtw .lbl{font-weight:600}
+#rtns{display:flex;flex-wrap:wrap;gap:8px}
+.rt{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:4px 4px 4px 12px}
+.rt span{font-size:15px}
+.ox{display:flex;gap:2px}
+.ox button{width:36px;height:36px;border-radius:8px;border:0;background:var(--bg);font-weight:700;font-size:16px;color:var(--mute)}
+.ox button[aria-pressed=true].bo{background:#2f8a4c;color:#fff}.ox button[aria-pressed=true].bt{background:#e0a325;color:#fff}.ox button[aria-pressed=true].bx{background:var(--red);color:#fff}
+.rtw a{font-size:14px;color:var(--cl)}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:14px;z-index:20;max-width:calc(100% - 32px)}
 #toast[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -248,6 +260,7 @@ body.placing #v-daily [data-anchor]{cursor:copy;outline:2px dashed color-mix(in 
    <div class="total"><span>오늘 공부 시간</span><b id="dtotal">0h 00m</b><span id="dother"></span></div>
   </div>
   <div class="review" data-anchor="rev"><span class="lbl">오늘의 리뷰</span><div id="moods"></div></div>
+  <div class="rtw" data-anchor="rtn"><span class="lbl">매일 지킬 것</span><div id="rtns"></div></div>
   <div class="cols">
    <div class="panel" data-anchor="todo">
     <div class="gbar"><h3 style="margin:0">할 일 <small id="tcount"></small></h3><span class="tbar-sp"></span></div>
@@ -282,6 +295,11 @@ body.placing #v-daily [data-anchor]{cursor:copy;outline:2px dashed color-mix(in 
    <div class="panel"><h3>타임테이블 표시 시간 <small>기록은 06:00~다음날 02:00 안에서 언제든 가능해요</small></h3>
     <div class="two"><label>시작<select id="vs"></select></label><label>끝<select id="ve"></select></label></div>
     <small class="hint" style="display:block;margin-top:8px">할 일 표도 타임테이블과 같은 줄 수로 맞춰져요 (최소 6줄)</small>
+   </div>
+   <div class="panel"><h3>매일 지킬 것 <small id="rtwho"></small></h3>
+    <div id="lr"></div>
+    <form class="addrow" id="rtf"><input type="text" maxlength="30" placeholder="예: 독서실에 9시 반까지 가기" aria-label="매일 지킬 것 추가"><button class="btn pri">추가</button></form>
+    <small class="hint" style="display:block;margin-top:8px">사람마다 따로 정해요. 위쪽 이름 버튼으로 바꿔서 친구 것도 정할 수 있어요.</small>
    </div>
    <div class="panel"><h3>시간 기록 버튼 <small>공부</small></h3>
     <div class="taglist" id="lp"></div>
@@ -378,7 +396,9 @@ const lsGet=k=>{try{return JSON.parse(localStorage.getItem('clover-planner:'+k))
 const lsSet=(k,v)=>{try{localStorage.setItem('clover-planner:'+k,JSON.stringify(v))}catch(e){}};
 
 let S={names:{a:'나',b:'친구'},set:null,days:{},prog:{}};
-const fixSet=v=>({presets:Array.isArray(v?.presets)?v.presets.map(String):DEF.presets.slice(),others:Array.isArray(v?.others)?v.others.map(String):DEF.others.slice(),cw:Math.min(.7,Math.max(.12,+v?.cw||.3)),vs:Math.min(25,Math.max(6,Math.round(+v?.vs||6))),ve:Math.min(26,Math.max(7,Math.round(+v?.ve||26))),moods:Array.isArray(v?.moods)?v.moods.filter(m=>m&&m.k).map(m=>({k:String(m.k),e:String(m.e||''),l:String(m.l||'')})):JSON.parse(JSON.stringify(DEF.moods))});
+const fixRt=a=>Array.isArray(a)?a.filter(r=>r&&r.k).map(r=>({k:String(r.k),t:String(r.t||'')})).slice(0,12):[];
+const SYM={o:'O',t:'△',x:'X'};
+const fixSet=v=>({presets:Array.isArray(v?.presets)?v.presets.map(String):DEF.presets.slice(),others:Array.isArray(v?.others)?v.others.map(String):DEF.others.slice(),rt:{a:fixRt(v?.rt?.a),b:fixRt(v?.rt?.b)},cw:Math.min(.7,Math.max(.12,+v?.cw||.3)),vs:Math.min(25,Math.max(6,Math.round(+v?.vs||6))),ve:Math.min(26,Math.max(7,Math.round(+v?.ve||26))),moods:Array.isArray(v?.moods)?v.moods.filter(m=>m&&m.k).map(m=>({k:String(m.k),e:String(m.e||''),l:String(m.l||'')})):JSON.parse(JSON.stringify(DEF.moods))});
 const fixRange=s=>{if(s.ve<=s.vs)s.ve=Math.min(26,s.vs+1);return s};
 S.set=fixSet(null);
 const saveMeta=(delay=0)=>queue('names','meta/names',()=>({...S.names,...S.set}),delay);
@@ -467,6 +487,8 @@ function renderDaily(){
  const fl=td.filter(filled),dn=fl.filter(t=>t.d).length;
  $('#tcount').textContent=fl.length?`${dn} / ${fl.length} 완료`:'';
  if(!drag)renderGrid();
+ const rl=S.set.rt[who]||[];
+ $('#rtns').innerHTML=rl.length?rl.map(r=>{const v=day.rt?.[r.k]||'';return `<div class="rt"><span>${esc(r.t)}</span><div class="ox">${['o','t','x'].map(c=>`<button type="button" class="b${c}" data-rk="${esc(r.k)}" data-rv="${c}" aria-pressed="${v===c}" aria-label="${esc(r.t)} ${SYM[c]}">${SYM[c]}</button>`).join('')}</div></div>`}).join(''):'<a href="#setup">설정에서 매일 지킬 것을 추가해 보세요</a>';
  renderStickers(day);
  const m=$('#memo');if(document.activeElement!==m)m.value=day.memo||'';
  const seed=[...date].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7);
@@ -516,8 +538,9 @@ function renderMonthly(){
  const lead=first.getDay();for(let i=0;i<lead;i++)h+='<div class="day out"></div>';
  for(let d=1;d<=days;d++){
   const ds=month+'-'+pad(d),x=S.days[dkey(who,ds)],m=x?.mins||0,wd=(lead+d-1)%7,mo=S.set.moods.find(z=>z.k===x?.mood),me=mo?mo.e:(x?.moodE||"");
+  const rl=S.set.rt[who]||[],mk=rl.some(r=>x?.rt?.[r.k])?`<span class="mk" title="${esc(rl.map(r=>r.t+': '+(SYM[x.rt?.[r.k]]||'-')).join(' / '))}">${rl.map(r=>{const v=x.rt?.[r.k];return v?`<b class="m${v}">${SYM[v]}</b>`:'<b class="m0">·</b>'}).join('')}</span>`:'';
   const fl=(x?.todos||[]).filter(filled),tc=fl.length?`${fl.filter(t=>t.d).length}/${fl.length} 완료`:'';
-  h+=`<button class="day${ds===today?' today':''}" data-d="${ds}"><span class="dn ${wd===0?'sun':wd===6?'sat':''}"><span>${d}</span><i>${esc(me)}</i></span>${(x?.ev||[]).length?`<span class="evs">${x.ev.slice(0,2).map(v=>`<span class="ev">${esc(v)}</span>`).join("")}${x.ev.length>2?`<span class="evm">+${x.ev.length-2}개 더</span>`:""}</span>`:""}<span class="tc">${tc}</span>${m?`<span class="hm" style="background:${shade(m)}">${hm(m)}</span>`:''}</button>`;
+  h+=`<button class="day${ds===today?' today':''}" data-d="${ds}"><span class="dn ${wd===0?'sun':wd===6?'sat':''}"><span class="dnum">${d}</span>${mk}<i>${esc(me)}</i></span>${(x?.ev||[]).length?`<span class="evs">${x.ev.slice(0,2).map(v=>`<span class="ev">${esc(v)}</span>`).join("")}${x.ev.length>2?`<span class="evm">+${x.ev.length-2}개 더</span>`:""}</span>`:""}<span class="tc">${tc}</span>${m?`<span class="hm" style="background:${shade(m)}">${hm(m)}</span>`:''}</button>`;
  }
  const tail=(7-(lead+days)%7)%7;for(let i=0;i<tail;i++)h+='<div class="day out"></div>';
  $('#cal').innerHTML=h;
@@ -605,6 +628,8 @@ function renderSetup(force){
  const hopt=(from,to,sel)=>{let o='';for(let h=from;h<=to;h++)o+=`<option value="${h}"${h===sel?' selected':''}>${h>=24?'다음날 ':''}${pad(h%24)}:00</option>`;return o};
  $('#vs').innerHTML=hopt(6,25,s.vs);$('#ve').innerHTML=hopt(s.vs+1,26,s.ve);
  const tags=l=>s[l].map((p,i)=>`<span>${esc(p)}<button class="x" type="button" data-tdel="${i}" data-l="${l}" aria-label="${esc(p)} 삭제">×</button></span>`).join('')||'<small class="empty">버튼이 없어요</small>';
+ $('#rtwho').textContent=S.names[who]+'의 목록';
+ const lr=$('#lr');if(force||!lr.contains(ae))lr.innerHTML=(s.rt[who]||[]).map((r,i)=>`<div class="mrow" style="grid-template-columns:minmax(0,1fr) 40px"><input type="text" data-ri="${i}" value="${esc(r.t)}" maxlength="30" aria-label="${i+1}번 지킬 것" autocomplete="off"><button class="x" type="button" data-rdel="${i}" aria-label="삭제">×</button></div>`).join('')||'<p class="empty">아직 없어요</p>';
  $('#lp').innerHTML=tags('presets');$('#lo').innerHTML=tags('others');
  const lm=$('#lm');if(pick>=s.moods.length)pick=0;
  if(force||!lm.contains(ae))lm.innerHTML=s.moods.map((m,i)=>`<div class="mrow"><input type="text" class="e" data-mi="${i}" data-mf="e" value="${esc(m.e)}" maxlength="8" aria-label="${i+1}번 이모티콘" autocomplete="off"><input type="text" data-mi="${i}" data-mf="l" value="${esc(m.l)}" maxlength="10" aria-label="${i+1}번 키워드" autocomplete="off"><button class="x" type="button" data-mdel="${i}" aria-label="삭제">×</button></div>`).join('');
@@ -634,6 +659,13 @@ $('#sreset').onclick=()=>{
  dlg.innerHTML=`<h3>기본값으로 되돌릴까요?</h3><p style="margin:0">시간 기록 버튼, 리뷰 이모티콘, 표시 시간, 칸 너비가 처음 상태로 돌아가요. 이름과 기록은 그대로예요.</p><div class="acts"><button class="btn" id="rno">취소</button><button class="btn pri" id="rok">되돌리기</button></div>`;
  ov.hidden=false;$('#rno').onclick=closeDlg;$('#rok').onclick=()=>{S.set=fixSet(null);pick=0;closeDlg();setChanged(0,true)};
 };
+
+// 매일 지킬 것: 설정
+$('#rtf').addEventListener('submit',e=>{e.preventDefault();if(!canEdit())return;const inp=e.target.querySelector('input'),v=inp.value.trim().slice(0,30);if(!v)return;const L=S.set.rt[who];if(L.length>=12)return toast('12개까지 만들 수 있어요');L.push({k:'r'+Date.now().toString(36),t:v});inp.value='';setChanged(0,true)});
+$('#lr').addEventListener('input',e=>{const el=e.target.closest('[data-ri]');if(!el||!canEdit())return;const r=S.set.rt[who][+el.dataset.ri];if(r){r.t=el.value.trim();saveMeta(600)}});
+$('#lr').addEventListener('click',e=>{const b=e.target.closest('[data-rdel]');if(!b||!canEdit())return;S.set.rt[who].splice(+b.dataset.rdel,1);setChanged(0,true)});
+// 매일 지킬 것: 데일리 체크 (같은 걸 다시 누르면 해제)
+$('#rtns').addEventListener('click',e=>{const b=e.target.closest('[data-rk]');if(!b)return;const k=b.dataset.rk,v=b.dataset.rv;editDay(d=>{d.rt={...(d.rt||{})};if(d.rt[k]===v)delete d.rt[k];else d.rt[k]=v})});
 
 /* ---------- 스티커 ---------- */
 const STK=['💮','🍀','⭐','🌟','✨','💯','🏅','👑','🎉','👍','💖','🔥','🥳','😍','🐣','🌈','🍓','☕'].map(e=>({e}))
