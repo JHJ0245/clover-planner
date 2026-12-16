@@ -191,6 +191,33 @@ input[type=text],input[type=number],select,textarea{border:1px solid var(--line)
 .emopal{display:flex;flex-wrap:wrap;gap:4px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line)}
 .emopal button{width:40px;height:40px;border:0;background:var(--bg);border-radius:8px;font-size:22px;padding:0}
 .setnote{color:var(--mute);font-size:14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px}
+.day .evs{display:flex;flex-direction:column;gap:2px;min-width:0}
+.day .ev{font-size:12px;line-height:1.35;background:light-dark(#fdf1d6,#3a3120);color:var(--ink);border-radius:4px;padding:1px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.day .evm{font-size:11px;color:var(--mute)}
+.evlist{list-style:none;margin:0;padding:0;display:grid;gap:4px;max-height:240px;overflow:auto}
+.evlist li{display:flex;align-items:center;gap:8px;background:var(--bg);border-radius:10px;padding-left:12px}
+.evlist li span{flex:1;overflow-wrap:anywhere}
+.evlist li.empty{background:none;padding:6px 0}
+@media(max-width:560px){.day .ev{font-size:10px;padding:0 3px}.day .evm{display:none}}
+[data-anchor]{position:relative}
+.stl{position:absolute;inset:0;pointer-events:none;z-index:4}
+.stk{position:absolute;transform:translate(-50%,-50%) rotate(var(--r,0deg));font-size:40px;line-height:1;pointer-events:auto;cursor:pointer;filter:drop-shadow(0 2px 2px rgb(0 0 0/.25));user-select:none;background:none;border:0;padding:0;min-width:0}
+.stk.txt{font:700 15px/1.15 "Gowun Dodum",sans-serif;border:3px double currentColor;border-radius:50%;width:76px;height:76px;display:grid;place-items:center;text-align:center;background:rgb(255 255 255/.75);padding:6px;word-break:keep-all;filter:none}
+.v1{color:#d23c3c}.v2{color:#2f8a4c}.v3{color:#3866c4}.v4{color:#d2508a}
+#stkbtn{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(20px,env(safe-area-inset-bottom,0px));min-width:60px;height:60px;border-radius:30px;background:var(--cl);color:#fff;border:0;box-shadow:0 6px 18px rgb(0 0 0/.22);z-index:9;font-size:22px;display:flex;align-items:center;gap:6px;padding:0 18px}
+#stkbtn span{font-size:15px;font-weight:600}
+#stkbtn[hidden]{display:none}
+#stkpal{position:fixed;right:16px;bottom:92px;background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px;width:min(340px,calc(100% - 32px));z-index:9;box-shadow:0 12px 30px rgb(0 0 0/.18)}
+#stkpal[hidden]{display:none}
+#stkpal .pt{font-size:13px;color:var(--mute);margin-bottom:8px}
+#stkopts{display:flex;flex-wrap:wrap;gap:6px}
+#stkopts button{border:0;background:var(--bg);border-radius:10px;width:44px;height:44px;font-size:26px;padding:0}
+#stkopts button.txt{width:auto;height:44px;font:700 14px "Gowun Dodum",sans-serif;padding:0 10px;border:2px double currentColor;border-radius:22px;background:none}
+#placebar{position:fixed;top:12px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:99px;padding:6px 6px 6px 18px;z-index:11;display:flex;gap:12px;align-items:center;box-shadow:0 6px 18px rgb(0 0 0/.25);max-width:calc(100% - 32px)}
+#placebar[hidden]{display:none}
+#placebar .btn{min-height:36px}
+body.placing #v-daily [data-anchor]{cursor:copy;outline:2px dashed color-mix(in srgb,var(--cl) 55%,transparent);outline-offset:2px}
+@media(max-width:600px){.stk{font-size:32px}.stk.txt{width:62px;height:62px;font-size:12px}#stkbtn span{display:none}#stkbtn{padding:0;justify-content:center}}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-size:14px;z-index:20;max-width:calc(100% - 32px)}
 #toast[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
@@ -213,24 +240,24 @@ input[type=text],input[type=number],select,textarea{border:1px solid var(--line)
 
 <main class="wrap">
  <section class="view" id="v-daily">
-  <div class="dayhead">
+  <div class="dayhead" data-anchor="head">
    <div class="nav"><button class="arrow" id="prev" aria-label="전날">‹</button><button class="arrow" id="next" aria-label="다음날">›</button></div>
    <div><div class="dsub" id="dsub"></div><h2 id="dtitle">오늘</h2></div>
    <button class="btn ghost" id="today">오늘로</button>
    <div class="total"><span>오늘 공부 시간</span><b id="dtotal">0h 00m</b><span id="dother"></span></div>
   </div>
-  <div class="review"><span class="lbl">오늘의 리뷰</span><div id="moods"></div></div>
+  <div class="review" data-anchor="rev"><span class="lbl">오늘의 리뷰</span><div id="moods"></div></div>
   <div class="cols">
-   <div class="panel">
+   <div class="panel" data-anchor="todo">
     <div class="gbar"><h3 style="margin:0">할 일 <small id="tcount"></small></h3><span class="tbar-sp"></span></div>
     <div id="todos"></div>
    </div>
-   <div class="panel">
+   <div class="panel" data-anchor="time">
     <div class="gbar"><h3 style="margin:0">타임 테이블 <small>드래그해서 칠하기 · 칠한 칸을 누르면 수정</small></h3><button class="btn" id="addblk">+ 시간 입력</button></div>
     <div id="grid"></div>
    </div>
   </div>
-  <div class="panel memo">
+  <div class="panel memo" data-anchor="memo">
    <div class="quote"><svg class="clover" width="26" height="28"><use href="#clv"/></svg><p id="qtext"></p><cite id="qby"></cite><button class="btn" id="qnext">다른 문장 보기</button></div>
    <div><h3>메모</h3><textarea id="memo" placeholder="오늘 느낀 점, 내일 할 일, 친구에게 한마디…" maxlength="3000"></textarea></div>
   </div>
@@ -243,7 +270,7 @@ input[type=text],input[type=number],select,textarea{border:1px solid var(--line)
    <div class="msum" id="msum"></div>
   </div>
   <div class="cal" id="cal"></div>
-  <div class="legend">적게 <span style="background:#e3f3e6"></span><span style="background:#bfe5c7"></span><span style="background:#8fd19e"></span><span style="background:#5fb977"></span> 많이 · 날짜를 누르면 그날 데일리로 이동해요</div>
+  <div class="legend">적게 <span style="background:#e3f3e6"></span><span style="background:#bfe5c7"></span><span style="background:#8fd19e"></span><span style="background:#5fb977"></span> 많이 · 날짜를 누르면 일정 기록 · 우클릭하면 그날 데일리로 이동 (휴대폰은 일정 창의 '데일리 보기')</div>
  </section>
 
  <section class="view" id="v-setup" hidden>
@@ -288,6 +315,9 @@ input[type=text],input[type=number],select,textarea{border:1px solid var(--line)
 
 <div id="ov" hidden><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
 <div id="toast" hidden></div>
+<button id="stkbtn" type="button" aria-label="스티커 붙이기" aria-expanded="false">🍀<span>스티커</span></button>
+<div id="stkpal" hidden><div class="pt">붙일 스티커를 고르세요</div><div id="stkopts"></div></div>
+<div id="placebar" hidden><span id="placemsg">붙일 곳을 누르세요</span><button type="button" class="btn" id="placeno">취소</button></div>
 
 <script>
 /* ▼ Firebase 콘솔에서 복사한 설정값으로 바꿔 주세요 ▼ */
@@ -391,13 +421,14 @@ const nb=b=>b.sm!=null?b:{sm:b.s*10,em:b.e*10,t:b.t||'',c:b.c,x:isX(b)};
 const blocksOf=d=>(d?.blocks||[]).map(nb);
 const calcMins=bs=>bs.map(nb).reduce((a,b)=>a+(isX(b)?0:b.em-b.sm),0);
 const otherMins=bs=>bs.map(nb).reduce((a,b)=>a+(isX(b)?b.em-b.sm:0),0);
-function editDay(fn,delay=0){
+function editDay(fn,delay=0,dt=date){
  if(!canEdit())return;
- const k=dkey(who,date),d=JSON.parse(JSON.stringify(getDay()));
- fn(d);d.mins=calcMins(d.blocks);d.who=who;d.date=date;S.days[k]=d;
+ const k=dkey(who,dt),d=JSON.parse(JSON.stringify(getDay(who,dt)));
+ fn(d);d.mins=calcMins(d.blocks||[]);d.who=who;d.date=dt;S.days[k]=d;
  queue(k,'days/'+k,()=>S.days[k],delay);
- renderDaily();
+ renderDaily();renderMonthly();
 }
+const editDayAt=(dt,fn)=>editDay(fn,0,dt);
 function toMin(bs){const a=Array(TOT).fill(null);for(const b of bs.map(nb)){const v={t:b.t,c:b.c,x:isX(b)};for(let i=Math.max(0,b.sm);i<Math.min(TOT,b.em);i++)a[i]=v}return a}
 function fromMin(a){const r=[];for(let i=0;i<TOT;i++){const x=a[i];if(!x)continue;const l=r[r.length-1];if(l&&l.em===i&&same(l,x))l.em++;else r.push({sm:i,em:i+1,t:x.t,c:x.c,x:!!x.x})}return r}
 const sameN=(p,q)=>(!p&&!q)||same(p,q);
@@ -435,6 +466,7 @@ function renderDaily(){
  const fl=td.filter(filled),dn=fl.filter(t=>t.d).length;
  $('#tcount').textContent=fl.length?`${dn} / ${fl.length} 완료`:'';
  if(!drag)renderGrid();
+ renderStickers(day);
  const m=$('#memo');if(document.activeElement!==m)m.value=day.memo||'';
  const seed=[...date].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7);
  const q=QUOTES[(seed+(day.q??0)+qShift)%QUOTES.length];
@@ -484,7 +516,7 @@ function renderMonthly(){
  for(let d=1;d<=days;d++){
   const ds=month+'-'+pad(d),x=S.days[dkey(who,ds)],m=x?.mins||0,wd=(lead+d-1)%7,mo=S.set.moods.find(z=>z.k===x?.mood),me=mo?mo.e:(x?.moodE||"");
   const fl=(x?.todos||[]).filter(filled),tc=fl.length?`${fl.filter(t=>t.d).length}/${fl.length} 완료`:'';
-  h+=`<button class="day${ds===today?' today':''}" data-d="${ds}"><span class="dn ${wd===0?'sun':wd===6?'sat':''}"><span>${d}</span><i>${esc(me)}</i></span><span class="tc">${tc}</span>${m?`<span class="hm" style="background:${shade(m)}">${hm(m)}</span>`:''}</button>`;
+  h+=`<button class="day${ds===today?' today':''}" data-d="${ds}"><span class="dn ${wd===0?'sun':wd===6?'sat':''}"><span>${d}</span><i>${esc(me)}</i></span>${(x?.ev||[]).length?`<span class="evs">${x.ev.slice(0,2).map(v=>`<span class="ev">${esc(v)}</span>`).join("")}${x.ev.length>2?`<span class="evm">+${x.ev.length-2}개 더</span>`:""}</span>`:""}<span class="tc">${tc}</span>${m?`<span class="hm" style="background:${shade(m)}">${hm(m)}</span>`:''}</button>`;
  }
  const tail=(7-(lead+days)%7)%7;for(let i=0;i<tail;i++)h+='<div class="day out"></div>';
  $('#cal').innerHTML=h;
@@ -503,6 +535,7 @@ function renderProgress(){
 }
 function render(){
  renderWho();
+ $('#stkbtn').hidden=view!=='daily';if(view!=='daily'){palOpen(false);if(placing)stopPlace()}
  for(const v of ['daily','monthly','progress','setup'])$('#v-'+v).hidden=v!==view;
  for(const a of document.querySelectorAll('#tabs a')){if(a.hash==='#'+view)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
  renderDaily();renderMonthly();renderProgress();renderSetup();
@@ -541,6 +574,17 @@ function openBlock(s,e,old){
   closeDlg();
  };
  $('#bok').onclick=save;bt.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();save()}};
+}
+function openEvents(ds){
+ if(!canEdit())return;
+ const D=parse(ds);
+ const draw=()=>{const ev=getDay(who,ds).ev||[];$('#evl').innerHTML=ev.length?ev.map((v,i)=>`<li><span>${esc(v)}</span><button class="x" type="button" data-evdel="${i}" aria-label="삭제">×</button></li>`).join(''):'<li class="empty">아직 일정이 없어요</li>'};
+ dlg.innerHTML=`<h3>${D.getMonth()+1}월 ${D.getDate()}일 ${WD[D.getDay()]}요일 일정 <small class="hint">${esc(S.names[who])}</small></h3><ul class="evlist" id="evl"></ul><form class="addrow" id="evf"><input type="text" id="evi" maxlength="40" placeholder="예: 14:00 스터디 모임" autocomplete="off"><button class="btn pri">추가</button></form><div class="acts"><button class="btn" type="button" id="evday">이 날 데일리 보기</button><button class="btn" type="button" id="evx">닫기</button></div>`;
+ ov.hidden=false;draw();setTimeout(()=>$('#evi')?.focus(),30);
+ $('#evf').onsubmit=e=>{e.preventDefault();const v=$('#evi').value.trim();if(!v)return;editDayAt(ds,d=>{d.ev=[...(d.ev||[]),v.slice(0,40)].slice(0,20)});$('#evi').value='';draw()};
+ $('#evl').onclick=e=>{const b=e.target.closest('[data-evdel]');if(b){editDayAt(ds,d=>{d.ev=(d.ev||[]).filter((_,i)=>i!==+b.dataset.evdel)});draw()}};
+ $('#evday').onclick=()=>{closeDlg();date=ds;location.hash='daily'};
+ $('#evx').onclick=closeDlg;
 }
 function openNames(){
  if(!canEdit())return;
@@ -590,6 +634,39 @@ $('#sreset').onclick=()=>{
  ov.hidden=false;$('#rno').onclick=closeDlg;$('#rok').onclick=()=>{S.set=fixSet(null);pick=0;closeDlg();setChanged(0,true)};
 };
 
+/* ---------- 스티커 ---------- */
+const STK=['💮','🍀','⭐','🌟','✨','💯','🏅','👑','🎉','👍','💖','🔥','🥳','😍','🐣','🌈','🍓','☕'].map(e=>({e}))
+ .concat([{s:'참 잘했어요',v:1},{s:'최고!',v:2},{s:'수고했어',v:3},{s:'굿잡',v:4},{s:'오늘도 해냄',v:2}]);
+let placing=null;
+$('#stkopts').innerHTML=STK.map((s,i)=>s.e?`<button type="button" data-k="${i}" aria-label="${s.e} 스티커">${s.e}</button>`:`<button type="button" class="txt v${s.v}" data-k="${i}">${esc(s.s)}</button>`).join('');
+const stkHTML=(s,i)=>`<button type="button" class="stk${s.s?' txt v'+(+s.v||1):''}" data-si="${i}" style="left:${(+s.x*100).toFixed(2)}%;top:${(+s.y*100).toFixed(2)}%;--r:${+s.r||0}deg" aria-label="스티커 (누르면 떼기)">${esc(s.e||s.s)}</button>`;
+function renderStickers(day){
+ const st=day.st||[];
+ for(const an of document.querySelectorAll('#v-daily [data-anchor]')){
+  let L=an.querySelector(':scope>.stl');if(!L){L=document.createElement('div');L.className='stl';an.appendChild(L)}
+  L.innerHTML=st.map((s,i)=>s.a===an.dataset.anchor?stkHTML(s,i):'').join('');
+ }
+}
+const palOpen=o=>{$('#stkpal').hidden=!o;$('#stkbtn').setAttribute('aria-expanded',o)};
+function stopPlace(){placing=null;document.body.classList.remove('placing');$('#placebar').hidden=true}
+$('#stkbtn').onclick=()=>{if(placing){stopPlace();return}palOpen($('#stkpal').hidden)};
+$('#stkopts').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||!canEdit())return;const s=STK[+b.dataset.k];placing=s.e?{e:s.e}:{s:s.s,v:s.v};palOpen(false);document.body.classList.add('placing');$('#placemsg').textContent=`${s.e||'“'+s.s+'”'} 붙일 곳을 누르세요 (${S.names[who]}의 하루)`;$('#placebar').hidden=false};
+$('#placeno').onclick=stopPlace;
+// 붙이는 중에는 다른 버튼·칸이 눌리지 않게 막아요
+for(const ev of ['pointerdown','mousedown'])document.addEventListener(ev,e=>{if(placing&&!e.target.closest('#placebar,#stkbtn')){e.preventDefault();e.stopPropagation()}},true);
+document.addEventListener('click',e=>{
+ if(!placing||e.target.closest('#placebar,#stkbtn'))return;
+ e.preventDefault();e.stopPropagation();
+ const an=e.target.closest('#v-daily [data-anchor]');if(!an){toast('플래너 안쪽을 눌러 주세요');return}
+ const r=an.getBoundingClientRect(),s={...placing,a:an.dataset.anchor,x:+((e.clientX-r.left)/r.width).toFixed(4),y:+((e.clientY-r.top)/r.height).toFixed(4),r:Math.round(Math.random()*24-12)};
+ editDay(d=>{d.st=[...(d.st||[]),s].slice(-40)});stopPlace();
+},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(placing)stopPlace();palOpen(false)}});
+$('#v-daily').addEventListener('click',e=>{
+ const b=e.target.closest('.stk');if(!b||placing||!canEdit())return;const i=+b.dataset.si,s=getDay().st?.[i];if(!s)return;
+ dlg.innerHTML=`<h3>스티커를 뗄까요?</h3><p style="margin:0;font-size:32px">${esc(s.e||s.s)}</p><div class="acts"><button class="btn" id="sno">그대로 두기</button><button class="btn pri" id="sok">떼기</button></div>`;
+ ov.hidden=false;$('#sno').onclick=closeDlg;$('#sok').onclick=()=>{editDay(d=>{d.st=(d.st||[]).filter((_,k)=>k!==i)});closeDlg()};
+});
 /* ---------- 이벤트 ---------- */$('#who').addEventListener('click',e=>{
  if(e.target.closest('#ren'))return openNames();
  const b=e.target.closest('[data-w]');if(!b)return;who=b.dataset.w;lsSet('who',who);render();
@@ -640,7 +717,8 @@ grid.addEventListener('pointerup',()=>{
 grid.addEventListener('pointercancel',()=>{drag=null;paintSel()});
 $('#mprev').onclick=()=>{const[y,m]=month.split('-').map(Number);const d=new Date(y,m-2,1);month=d.getFullYear()+'-'+pad(d.getMonth()+1);renderMonthly()};
 $('#mnext').onclick=()=>{const[y,m]=month.split('-').map(Number);const d=new Date(y,m,1);month=d.getFullYear()+'-'+pad(d.getMonth()+1);renderMonthly()};
-$('#cal').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;date=b.dataset.d;location.hash='daily'});
+$('#cal').addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(b)openEvents(b.dataset.d)});
+$('#cal').addEventListener('contextmenu',e=>{const b=e.target.closest('[data-d]');if(!b)return;e.preventDefault();date=b.dataset.d;location.hash='daily'});
 $('#pkind').onchange=e=>$('#ptotlbl').textContent=e.target.value==='book'?'전체 쪽수':'전체 강 수';
 $('#pform').addEventListener('submit',e=>{
  e.preventDefault();if(!canEdit())return;
