@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 스터디 플래너가 쓰는 곳만 열어 둡니다. 그 외 경로는 모두 막혀요.
+    match /days/{id} {
+      allow read: if true;
+      allow write: if request.resource == null
+        || (request.resource.data.who in ['a', 'b'] && request.resource.size() < 20);
+    }
+    match /progress/{id} {
+      allow read: if true;
+      allow write: if request.resource == null
+        || request.resource.data.who in ['a', 'b'];
+    }
+    match /meta/names {
+      allow read, write: if true;
+    }
+  }
+}
