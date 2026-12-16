@@ -102,13 +102,6 @@ input[type=text],input[type=number],select,textarea{border:1px solid var(--line)
 .cell.sel{background:color-mix(in srgb,var(--cl) 35%,transparent)!important}
 .cell b{position:absolute;z-index:1;left:0;top:0;line-height:27px;padding:0 4px;text-align:center;font-size:12px;font-weight:600;color:#1f2a1f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
 .gbar{min-height:44px;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
-#blist{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:6px}
-#blist li{display:flex;align-items:center;gap:10px;font-size:15px}
-#blist .sw{width:12px;height:12px;border-radius:4px;flex:none}
-#blist .tm{font-variant-numeric:tabular-nums;color:var(--mute);flex:none}
-#blist .tt{flex:1;overflow-wrap:anywhere}
-#blist .dd{font-size:13px;color:var(--mute);flex:none}
-#blist button{border:0;background:none;text-align:left;padding:4px 0;display:flex;gap:10px;align-items:center;width:100%;min-height:36px}
 
 .memo{margin-top:16px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:16px}
 @media(max-width:820px){.memo{grid-template-columns:minmax(0,1fr)}}
@@ -235,7 +228,6 @@ input[type=text],input[type=number],select,textarea{border:1px solid var(--line)
    <div class="panel">
     <div class="gbar"><h3 style="margin:0">타임 테이블 <small>드래그해서 칠하기 · 칠한 칸을 누르면 수정</small></h3><button class="btn" id="addblk">+ 시간 입력</button></div>
     <div id="grid"></div>
-    <ul id="blist"></ul>
    </div>
   </div>
   <div class="panel memo">
@@ -443,7 +435,6 @@ function renderDaily(){
  const fl=td.filter(filled),dn=fl.filter(t=>t.d).length;
  $('#tcount').textContent=fl.length?`${dn} / ${fl.length} 완료`:'';
  if(!drag)renderGrid();
- $('#blist').innerHTML=blocksOf(day).map(b=>`<li><button data-b="${b.sm}"><span class="sw" style="background:${esc(b.c)}"></span><span class="tm">${tm(b.sm)}–${tm(b.em)}</span><span class="tt">${esc(b.t||'(이름 없음)')}</span><span class="dd">${isX(b)?'공부시간 제외 · ':''}${durK(b.em-b.sm)}</span></button></li>`).join('');
  const m=$('#memo');if(document.activeElement!==m)m.value=day.memo||'';
  const seed=[...date].reduce((a,c)=>a*31+c.charCodeAt(0)>>>0,7);
  const q=QUOTES[(seed+(day.q??0)+qShift)%QUOTES.length];
@@ -632,7 +623,6 @@ $('#todos').addEventListener('click',e=>{
 $('#memo').addEventListener('input',e=>{const v=e.target.value;editDay(d=>d.memo=v,700)});
 $('#qnext').onclick=()=>{qShift++;renderDaily()};
 $('#addblk').onclick=()=>openBlock(180,240,null);
-$('#blist').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(b){const blk=blockByStart(+b.dataset.b);if(blk)openBlock(blk.sm,blk.em,blk)}});
 const grid=$('#grid');
 grid.addEventListener('pointerdown',e=>{
  const c=e.target.closest('.cell');if(!c||e.button>0)return;if(!canEdit())return;
